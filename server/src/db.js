@@ -117,7 +117,19 @@ export async function ensureInitialData() {
     await syncCounter('attendancePolicies')
   }
 
-  await ensureTeacherInitial('관리자', 'admin@school.kr', 'admin', '')
+  const initialAdminEmail = String(process.env.INITIAL_ADMIN_EMAIL || '').trim()
+  const initialAdminPassword = String(process.env.INITIAL_ADMIN_PASSWORD || '')
+  if (initialAdminEmail && initialAdminPassword) {
+    await ensureTeacherInitial(
+      process.env.INITIAL_ADMIN_NAME || '관리자',
+      initialAdminEmail,
+      'admin',
+      '',
+      initialAdminPassword,
+    )
+  } else {
+    console.warn('[db] INITIAL_ADMIN_EMAIL and INITIAL_ADMIN_PASSWORD are not set. Skipping initial admin account creation.')
+  }
   await col('appMeta').updateOne(
     { _id: 'initialDataReady' },
     { $set: { ready: true, updatedAt: now() } },
@@ -251,12 +263,12 @@ export function publicDocs(docs) {
   return docs.map(publicDoc)
 }
 
-async function ensureTeacherInitial(name, email, role, subject) {
+async function ensureTeacherInitial(name, email, role, subject, password) {
   const existing = await col('teachers').findOne({ email })
   const data = {
     name,
     role,
-    passwordHash: hashPassword('1234'),
+    passwordHash: hashPassword(password),
     school: '학교',
     subject,
     status: 'active',

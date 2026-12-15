@@ -139,6 +139,8 @@ CLIENT_URLS=http://localhost:5173,http://127.0.0.1:5173
 JWT_SECRET=change-this-secret
 MONGODB_URI=mongodb+srv://...
 DB_NAME=attendi
+INITIAL_ADMIN_EMAIL=
+INITIAL_ADMIN_PASSWORD=
 
 GOOGLE_CLIENT_ID=...
 GOOGLE_CLIENT_SECRET=...
@@ -161,13 +163,17 @@ VITE_API_BASE_URL=https://attendiserver.vercel.app/api
 
 ## 초기 관리자 계정
 
-초기 실행 시 기본 관리자 계정이 생성됩니다.
+초기 실행 시 관리자 계정을 자동으로 만들려면 `server/.env`(또는 배포 환경 변수)에 아래 값을 직접 정해서 넣어야 합니다.
 
-```text
-admin@school.kr / 1234
+```env
+INITIAL_ADMIN_EMAIL=관리자로_사용할_이메일
+INITIAL_ADMIN_PASSWORD=직접_정한_비밀번호
+# 선택: INITIAL_ADMIN_NAME=관리자
 ```
 
-운영 환경에서는 반드시 로그인 후 비밀번호 또는 계정 정책을 변경해야 합니다.
+두 값 중 하나라도 비어 있으면 기본 관리자 계정을 만들지 않고 경고 로그만 남깁니다. 이 경우 관리자 화면에서 계정을 직접 만들어야 합니다.
+
+기본 비밀번호는 코드에 하드코딩되어 있지 않으므로, 반드시 위 값으로만 생성되며 처음 로그인한 뒤에는 비밀번호를 변경해야 합니다.
 
 ## Google OAuth 설정
 
